@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lagoon villa 360</title>
+<meta name="description" content="A live 3D villa you can walk through, inside and outside, by day and at night.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lagoon villa 360">
+<meta property="og:description" content="A live 3D villa you can walk through, inside and outside, by day and at night.">
+<meta property="og:url" content="https://ahmed-alnoor.github.io/3D/">
+<meta property="og:image" content="https://ahmed-alnoor.github.io/3D/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f8f2e8;--bar:rgba(38,30,24,.78);--on:#e6bd86;--dark:#2a1f17}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#8fb0c4;color:var(--ink);font:500 16px/1.3 Outfit,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+#cover{position:fixed;inset:0;background:linear-gradient(#4f7fae,#bcd0d8 62%,#b9a88f 62%,#8d7f69);transition:opacity .7s;pointer-events:none}
+#cover.gone{opacity:0}
+#fade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 80%,rgba(18,14,10,.36))}
+h1{position:fixed;top:max(18px,env(safe-area-inset-top));left:22px;margin:0;font-size:24px;line-height:1.05;font-weight:600;pointer-events:none;text-shadow:0 1px 10px rgba(20,14,8,.65)}
+footer{position:fixed;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;justify-items:center;pointer-events:none}
+#hint{margin:0;padding:0 16px;text-align:center;text-shadow:0 1px 8px rgba(20,14,8,.9)}
+nav{display:flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:0 16px;pointer-events:auto}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bar);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+nav button[aria-pressed=true]{background:var(--on);color:var(--dark)}
+nav button:focus-visible,#tools button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+#tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:6px}
+#tools button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:46px;height:46px;padding:0 12px;border:0;border-radius:23px;background:var(--bar);color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#tools svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tools .solid{fill:currentColor}
+#tools .off,.playing #play .off,.clean #names .off{display:none}
+.playing #play .on,.clean #names .on,.night #sky .on{display:none}
+.playing #play .off,.clean #names .off,.night #sky .off{display:block}
+#up{display:none!important}
+.clean.walking #up{display:flex!important}
+.clean #marks,.clean nav,.clean h1,.clean #hint,.playing #marks,.playing nav,.playing h1{display:none}
+.clean #tools button{background:rgba(38,30,24,.5)}
+.clean #tools span{display:none}
+.clean #stick{bottom:max(28px,env(safe-area-inset-bottom))}
+.playing #hint{padding:10px 18px;border-radius:22px;background:var(--bar);text-shadow:none}
+@media (max-width:759px){#tools span{display:none}}
+#stick{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 64px);width:124px;height:124px;border-radius:50%;background:rgba(38,30,24,.34);border:2px solid rgba(248,242,232,.55);touch-action:none;display:none}
+#knob{position:absolute;left:36px;top:36px;width:48px;height:48px;border-radius:50%;background:rgba(248,242,232,.9);box-shadow:0 2px 10px rgba(18,14,10,.45)}
+body.walking #stick{display:block}
+@media (hover:hover) and (pointer:fine){body.walking #stick{display:none}}
+#marks{transition:opacity .2s}
+#marks.moving{opacity:0;pointer-events:none}
+.mark{position:fixed;left:0;top:0;width:0;height:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.mark::before{content:"";position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%}
+.mark i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:3px solid var(--on);box-shadow:0 0 0 1.5px rgba(38,30,24,.55),0 1px 6px rgba(18,14,10,.6)}
+.mark span{position:absolute;left:13px;top:-13px;height:26px;padding:0 9px;border-radius:13px;background:var(--bar);line-height:26px;white-space:nowrap;transition:opacity .2s}
+.behind i{opacity:.55;transform:scale(.72)}
+.mark:focus-visible i{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#cover,#marks,.mark span{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" role="img" aria-label="The villa in live 3D. Drag to turn, scroll or pinch to zoom, W A S D or the arrow keys to walk."></canvas>
+<canvas id="fade" aria-hidden="true"></canvas>
+<div id="cover"></div>
+<div id="shade"></div>
+<div id="marks"></div>
+<h1>Lagoon villa</h1>
+<div id="tools">
+<button id="up" title="Fly up" aria-label="Fly up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11l7-7 7 7"/></svg><span>Fly up</span></button>
+<button id="play" title="Play" aria-label="Play"><svg class="on solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg><svg class="off solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12" stroke-width="3.6"/></svg><span>Play</span></button>
+<button id="sky" title="Night" aria-label="Night"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg><span>Night</span></button>
+<button id="names" title="Hide names" aria-label="Hide names"><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM4 20L20 4"/></svg><span>Hide names</span></button>
+</div>
+<div id="stick" aria-hidden="true"><div id="knob"></div></div>
+<footer>
+<p id="hint" role="status">Loading…</p>
+<nav aria-label="Where to go">
+<button data-spot="" aria-pressed="true">All round</button>
+</nav>
+</footer>
+<script type="module" src="live.js"></script>
+</body>
+</html>
